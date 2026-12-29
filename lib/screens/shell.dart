@@ -5,6 +5,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion.dart';
 import 'home_screen.dart';
+import 'river_screen.dart';
 
 /// Bottom menu, and the fade-through between its four screens.
 class Shell extends StatelessWidget {
@@ -12,7 +13,7 @@ class Shell extends StatelessWidget {
 
   static const _pages = [
     HomeScreen(),
-    Placeholder(key: ValueKey('river')),
+    RiverScreen(),
     Placeholder(key: ValueKey('weather')),
     Placeholder(key: ValueKey('alerts')),
   ];
