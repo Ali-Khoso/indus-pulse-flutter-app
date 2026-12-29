@@ -10,32 +10,45 @@ abstract interface class RiverRepository {
   Future<Map<String, Reading>> latest();
 }
 
+/// The three cases every screen must explain honestly.
+enum SampleMode { current, old, missing }
+
 class SampleRiverRepository implements RiverRepository {
-  const SampleRiverRepository();
+  const SampleRiverRepository([this.mode = SampleMode.current]);
+
+  final SampleMode mode;
 
   @override
-  Future<Map<String, Reading>> latest() async =>
-      parse(await rootBundle.loadString('assets/data/sample_readings.json'));
+  Future<Map<String, Reading>> latest() async => parse(
+    await rootBundle.loadString('assets/data/sample_readings.json'),
+    mode,
+  );
 
-  static Map<String, Reading> parse(String source) {
+  static Map<String, Reading> parse(
+    String source, [
+    SampleMode mode = SampleMode.current,
+  ]) {
     final json = jsonDecode(source) as Map<String, dynamic>;
-    final readAt = DateTime.parse(json['readAt'] as String);
     final checkedAt = DateTime.parse(json['checkedAt'] as String);
     final flows = json['dailyLakhCusecs'] as Map<String, dynamic>;
-    return {
-      for (final barrage in Barrage.all)
-        barrage.id: () {
-          final history = [
-            for (final v in flows[barrage.id] as List) (v as num).toDouble(),
-          ];
-          return Reading(
-            barrage: barrage,
-            lakh: history.last,
-            readAt: readAt,
-            checkedAt: checkedAt,
-            history: history,
-          );
-        }(),
-    };
+
+    // An old reading is the same week, but nothing has arrived for two days.
+    final lateBy = Duration(days: mode == SampleMode.old ? 2 : 0);
+    final readAt = DateTime.parse(json['readAt'] as String).subtract(lateBy);
+
+    Reading readingFor(Barrage barrage) {
+      final history = [
+        for (final v in flows[barrage.id] as List) (v as num).toDouble(),
+      ];
+      return Reading(
+        barrage: barrage,
+        lakh: mode == SampleMode.missing ? null : history.last,
+        readAt: readAt,
+        checkedAt: checkedAt,
+        history: history,
+      );
+    }
+
+    return {for (final b in Barrage.all) b.id: readingFor(b)};
   }
 }

@@ -29,6 +29,19 @@ void main() {
     expect(FloodLevel.of(3, Barrage.sukkur.limits), FloodLevel.low);
   });
 
+  test('old and missing readings say so', () {
+    final source = File('assets/data/sample_readings.json').readAsStringSync();
+    final old = SampleRiverRepository.parse(source, SampleMode.old)['guddu']!;
+    expect(old.isOld, isTrue);
+    expect(old.daysOld, 2);
+    final gone = SampleRiverRepository.parse(
+      source,
+      SampleMode.missing,
+    )['guddu']!;
+    expect(gone.isMissing, isTrue);
+    expect(gone.trend, Trend.unknown);
+  });
+
   group('sample file', () {
     final readings = SampleRiverRepository.parse(
       File('assets/data/sample_readings.json').readAsStringSync(),

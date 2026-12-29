@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/sample_sheet.dart';
 import '../widgets/water.dart';
 import 'barrage_screen.dart';
 
@@ -309,7 +310,7 @@ class _InfoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(context.tr('sampleData'), style: AppText.quiet),
+              const SampleButton(),
             ],
           ),
           const SizedBox(height: 10),

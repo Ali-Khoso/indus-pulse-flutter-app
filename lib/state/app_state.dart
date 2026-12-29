@@ -9,12 +9,11 @@ import '../l10n/strings.dart';
 
 /// Everything the screens share: chosen barrage, tab, language and readings.
 class AppState extends ChangeNotifier {
-  AppState({
-    this.river = const SampleRiverRepository(),
-    WeatherRepository? weatherSource,
-  }) : _weatherSource = weatherSource ?? WeatherRepository();
+  AppState({WeatherRepository? weatherSource})
+    : _weatherSource = weatherSource ?? WeatherRepository();
 
-  final RiverRepository river;
+  RiverRepository _river = const SampleRiverRepository();
+  SampleMode sampleMode = SampleMode.current;
   final WeatherRepository _weatherSource;
 
   AppLanguage language = AppLanguage.en;
@@ -37,9 +36,17 @@ class AppState extends ChangeNotifier {
     language =
         AppLanguage.values.asNameMap()[store.getString('language')] ??
         AppLanguage.en;
-    _readings = await river.latest();
+    _readings = await _river.latest();
     notifyListeners();
     await refreshWeather();
+  }
+
+  /// Lets people see how an old or missing reading is shown.
+  Future<void> showSample(SampleMode mode) async {
+    sampleMode = mode;
+    _river = SampleRiverRepository(mode);
+    _readings = await _river.latest();
+    notifyListeners();
   }
 
   Future<void> refreshWeather() async {
