@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/barrage.dart';
 import '../data/weather.dart';
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -102,9 +103,38 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
+        for (final language in AppLanguage.values) _LanguageButton(language),
       ],
     ),
   );
+}
+
+class _LanguageButton extends StatelessWidget {
+  const _LanguageButton(this.language);
+
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = context.lang == language;
+    return Pressable(
+      onTap: () => context.app.setLanguage(language),
+      selected: active,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        alignment: Alignment.center,
+        child: Text(
+          language.label,
+          style: AppText.sans(
+            14.5,
+            weight: active ? 600 : 400,
+            color: active ? AppColors.text : AppColors.quiet,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _BarrageTabs extends StatelessWidget {

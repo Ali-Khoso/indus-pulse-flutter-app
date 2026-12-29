@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/barrage.dart';
 import '../data/river_repository.dart';
@@ -32,6 +33,10 @@ class AppState extends ChangeNotifier {
   bool get weatherLoading => _loadingWeather.contains(barrage.id);
 
   Future<void> start() async {
+    final store = await SharedPreferences.getInstance();
+    language =
+        AppLanguage.values.asNameMap()[store.getString('language')] ??
+        AppLanguage.en;
     _readings = await river.latest();
     notifyListeners();
     await refreshWeather();
@@ -52,6 +57,14 @@ class AppState extends ChangeNotifier {
     barrage = value;
     notifyListeners();
     if (weather == null) refreshWeather();
+  }
+
+  Future<void> setLanguage(AppLanguage value) async {
+    if (value == language) return;
+    language = value;
+    notifyListeners();
+    final store = await SharedPreferences.getInstance();
+    await store.setString('language', value.name);
   }
 
   void openTab(int value) {
