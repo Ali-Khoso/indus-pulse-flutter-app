@@ -2,6 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/barrage.dart';
+import '../data/weather.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -284,7 +285,8 @@ class _InfoCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Spacer(),
+              const Expanded(child: _WeatherGlance()),
+              const SizedBox(width: 12),
               Pressable(
                 onTap: open,
                 child: Container(
@@ -314,4 +316,44 @@ class _InfoCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Temperature and sky at this barrage; opens the Weather screen.
+class _WeatherGlance extends StatelessWidget {
+  const _WeatherGlance();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final now = app.weather?.now;
+    return Pressable(
+      onTap: () => app.openTab(2),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Row(
+          children: [
+            Icon(
+              switch (now?.sky) {
+                Sky.clear when !now!.isDay => Icons.nightlight_outlined,
+                Sky.clear => Icons.wb_sunny_outlined,
+                Sky.rain || Sky.storm => Icons.umbrella_outlined,
+                _ => Icons.cloud_outlined,
+              },
+              size: 22,
+              color: AppColors.text,
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                now == null
+                    ? context.tr('navWeather')
+                    : '${now.temperature}°  ${context.tr(now.key)}',
+                style: AppText.body,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
