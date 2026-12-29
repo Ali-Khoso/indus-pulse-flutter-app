@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion.dart';
+import 'alerts_screen.dart';
 import 'home_screen.dart';
 import 'river_screen.dart';
 import 'weather_screen.dart';
@@ -16,7 +17,7 @@ class Shell extends StatelessWidget {
     HomeScreen(),
     RiverScreen(),
     WeatherScreen(),
-    Placeholder(key: ValueKey('alerts')),
+    AlertsScreen(),
   ];
 
   static const _items = [

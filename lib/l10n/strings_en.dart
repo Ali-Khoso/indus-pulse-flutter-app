@@ -79,6 +79,8 @@ const stringsEn = {
   'callHelp': 'Call for help',
   'rescue': 'Rescue 1122',
   'rescueInfo': 'Emergency rescue',
+  'pdma': 'PDMA Sindh',
+  'pdmaInfo': 'Disaster helpline',
   'edhi': 'Edhi',
   'edhiInfo': 'Ambulance',
   'call': 'Call {name}, {number}',
