@@ -2,25 +2,48 @@ import 'package:flutter/widgets.dart';
 
 import '../data/barrage.dart';
 import '../data/river_repository.dart';
+import '../data/weather.dart';
+import '../data/weather_repository.dart';
 import '../l10n/strings.dart';
 
 /// Everything the screens share: chosen barrage, tab, language and readings.
 class AppState extends ChangeNotifier {
-  AppState({this.river = const SampleRiverRepository()});
+  AppState({
+    this.river = const SampleRiverRepository(),
+    WeatherRepository? weatherSource,
+  }) : _weatherSource = weatherSource ?? WeatherRepository();
 
   final RiverRepository river;
+  final WeatherRepository _weatherSource;
 
   AppLanguage language = AppLanguage.en;
   Barrage barrage = Barrage.guddu;
   int tab = 0;
   Map<String, Reading> _readings = const {};
+  final Map<String, WeatherReport> _weather = {};
+  final Set<String> _loadingWeather = {};
 
   bool get isReady => _readings.isNotEmpty;
   Reading readingOf(Barrage b) => _readings[b.id]!;
   Reading get reading => readingOf(barrage);
 
+  /// Weather at the chosen barrage, once it has arrived.
+  WeatherReport? get weather => _weather[barrage.id];
+  bool get weatherLoading => _loadingWeather.contains(barrage.id);
+
   Future<void> start() async {
     _readings = await river.latest();
+    notifyListeners();
+    await refreshWeather();
+  }
+
+  Future<void> refreshWeather() async {
+    final place = barrage;
+    if (!_loadingWeather.add(place.id)) return;
+    notifyListeners();
+    final report = await _weatherSource.load(place);
+    _loadingWeather.remove(place.id);
+    if (report != null) _weather[place.id] = report;
     notifyListeners();
   }
 
@@ -28,6 +51,7 @@ class AppState extends ChangeNotifier {
     if (value == barrage) return;
     barrage = value;
     notifyListeners();
+    if (weather == null) refreshWeather();
   }
 
   void openTab(int value) {
