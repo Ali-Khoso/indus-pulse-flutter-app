@@ -97,6 +97,7 @@ class _NavItem extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 52),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 24, color: color),
             const SizedBox(height: 2),

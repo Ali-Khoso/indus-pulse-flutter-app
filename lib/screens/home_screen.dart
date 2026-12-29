@@ -72,13 +72,18 @@ class HomeScreen extends StatelessWidget {
               start: 24,
               end: 132,
               top: top + 138,
-              child: _Flow(reading),
+              child: _Flow(
+                reading,
+                key: const ValueKey('flow'),
+                // Short phones, such as the iPhone SE, need the room.
+                compact: box.maxHeight < 660,
+              ),
             ),
             PositionedDirectional(
               start: 16,
               end: 16,
               bottom: 16,
-              child: _InfoCard(reading),
+              child: _InfoCard(reading, key: const ValueKey('info')),
             ),
           ],
         );
@@ -187,13 +192,17 @@ class _BarrageTabs extends StatelessWidget {
 }
 
 class _Flow extends StatelessWidget {
-  const _Flow(this.reading);
+  const _Flow(this.reading, {super.key, required this.compact});
 
   final Reading reading;
+
+  /// Smaller number, with the exact cusecs left to the details screen.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final missing = reading.isMissing;
+    final numberSize = compact ? 60.0 : 104.0;
     final String note;
     if (missing) {
       note = context.tr('notSafe');
@@ -209,20 +218,26 @@ class _Flow extends StatelessWidget {
           context.tr('barrage', {'name': context.tr(reading.barrage.id)}),
           style: AppText.sans(17, weight: 500),
         ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: missing
-              ? Text('– –', style: AppText.serif(104))
-              : CountUp(reading.lakh!, style: AppText.serif(104)),
+        // Already far larger than body text, so it does not scale further.
+        MediaQuery.withNoTextScaling(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: missing
+                ? Text('– –', style: AppText.serif(numberSize))
+                : CountUp(reading.lakh!, style: AppText.serif(numberSize)),
+          ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          missing
-              ? context.tr('noNumber')
-              : context.tr('lakhFull', {'full': fullCusecs(reading.lakh!)}),
-          style: AppText.quiet,
-        ),
-        const SizedBox(height: 10),
+        if (!compact) ...[
+          const SizedBox(height: 6),
+          Text(
+            missing
+                ? context.tr('noNumber')
+                : context.tr('lakhFull', {'full': fullCusecs(reading.lakh!)}),
+            style: AppText.quiet,
+          ),
+          const SizedBox(height: 10),
+        ] else if (!missing)
+          Text(context.tr('lakhCusecs'), style: AppText.quiet),
         StatusLabel(reading.level, size: 18),
         const SizedBox(height: 4),
         Text(note, style: AppText.quiet),
@@ -275,7 +290,7 @@ class _Tick extends StatelessWidget {
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard(this.reading);
+  const _InfoCard(this.reading, {super.key});
 
   final Reading reading;
 
@@ -306,10 +321,10 @@ class _InfoCard extends StatelessWidget {
                       reading.isMissing ? reading.checkedAt : reading.readAt,
                     ),
                   }),
-                  style: AppText.body,
+                  style: AppText.sans(14),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               const SampleButton(),
             ],
           ),

@@ -125,14 +125,14 @@ class _MainAlert extends StatelessWidget {
           Row(
             children: [
               _Pulse(color),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   context.tr('alertAt', {
                     'level': context.tr(reading.level.key),
                     'name': context.tr(reading.barrage.id),
                   }),
-                  style: AppText.serif(26, weight: 400, height: 1.2),
+                  style: AppText.serif(24, weight: 400, height: 1.2),
                 ),
               ),
             ],

@@ -27,7 +27,10 @@ class SampleButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.tr('sampleData'), style: AppText.quiet),
+          Text(
+            context.tr('sampleData'),
+            style: AppText.sans(14, color: AppColors.quiet),
+          ),
           const SizedBox(width: 6),
           const Icon(Icons.info_outline, size: 18, color: AppColors.quiet),
         ],

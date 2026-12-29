@@ -203,7 +203,7 @@ class _DayRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 8,
+            flex: 10,
             child: Text(
               context.lang.weekday(day.date),
               style: AppText.sans(15),

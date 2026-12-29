@@ -67,7 +67,7 @@ class RiverScreen extends StatelessWidget {
                             Positioned(
                               left: 24,
                               right: 24,
-                              top: 936 * scale,
+                              top: 872 * scale,
                               child: Text(
                                 context.tr('sea'),
                                 style: AppText.serif(24, weight: 400),
